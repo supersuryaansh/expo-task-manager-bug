@@ -1,4 +1,4 @@
-import { BackgroundTaskResult, getStatusAsync, registerTaskAsync } from 'expo-background-task'
+import { BackgroundTaskResult, getStatusAsync, registerTaskAsync, triggerTaskWorkerForTestingAsync } from 'expo-background-task'
 import { defineTask, isTaskRegisteredAsync } from 'expo-task-manager'
 
 const BACKGROUND_FETCH_TASK = 'expo-background-refresh'
@@ -34,4 +34,13 @@ export async function registerBackgroundFetchAsync() {
     // This is flaky and might not represent the exact status
     const status = await getStatusAsync()
     console.log(`[Keet Frontend] Background fetch status: ${status}`)
+
+    // Trigger the background task to test the actual execution path
+    // This will hit the broken ModuleRegistryProvider.singletonModules() lookup
+    try {
+        await triggerTaskWorkerForTestingAsync()
+        console.log('[Expo - BG Task] triggerTaskWorkerForTestingAsync succeeded')
+    } catch (error) {
+        console.log(`[Expo - BG Task] triggerTaskWorkerForTestingAsync failed: ${error}`)
+    }
 }
